@@ -83,7 +83,7 @@ Coupling/module tools rely on field, import, and dispatch edges, so **run `symgr
 ## Strategy
 
 1. **Start narrow.** For a specific question, `symgraph-search` → `symgraph-definition`. Reserve `symgraph-context` for open-ended "help me understand this area" tasks.
-2. **Disambiguate first.** If `symgraph-search` returns several matches, pick the right one (from context or by asking) before pulling callers/callees/impact.
+2. **Disambiguate first.** If `symgraph-search` returns several matches, pick the right one (from context or by asking) before pulling callers/callees/impact. Name it by its qualified name — pass `Type::method`, `module::function` or `pkg.Func` as the `symbol` (a trailing `()` or leading `crate::` is fine) — and you get that one definition; the owner must match, so a wrong owner finds nothing instead of a same-named stranger. An "Ambiguous" note in a result lists each alternative's qualified name to pass back. (Needs symgraph newer than v2026.11.23; if a qualified name comes back "not found", fall back to the bare name with the `file` or `qualified_name` parameters.)
 3. **Follow chains step by step** with `callers`/`callees`; for "how is A connected to B" use `symgraph-path` directly instead of guessing.
 4. **Always show source.** When explaining behavior, fetch the real code with `symgraph-definition` and quote the relevant lines — don't paraphrase from names.
 5. **Combine with Read for surrounding context only.** symgraph returns symbol-scoped excerpts; if you need nearby constants, imports, or comments, follow up with `Read` on the file/line symgraph gave you — don't re-discover the location by grepping.
